@@ -426,6 +426,15 @@
   line-height: 1.4;
 }
 
+.chat-file-indicator {
+  text-align: center;
+  padding: 6px;
+  background: #eef3ff;
+  color: #333;
+  font-size: 14px;
+  border-bottom: 1px solid #ddd;
+}
+
 @media (max-width: 640px) {
   .chat-header-inner {
     flex-direction: column;

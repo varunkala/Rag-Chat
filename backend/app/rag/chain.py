@@ -1,36 +1,3 @@
-# from langchain.chains import create_retrieval_chain
-# from langchain.chains.combine_documents import create_stuff_documents_chain
-# from langchain_core.prompts import ChatPromptTemplate
-# from langchain_openai import ChatOpenAI
-
-
-# def create_qa_chain(retriever):
-#     llm = ChatOpenAI(
-#         model="openai/gpt-4o-mini",
-#         base_url="https://openrouter.ai/api/v1",
-#         default_headers={
-#             "HTTP-Referer": "http://localhost:8000",
-#             "X-Title": "RAG-App",
-#         },
-#         timeout=30,
-#         temperature=0,
-#     )
-
-#     system_prompt = (
-#         "Use the following context to answer the question. "
-#         "If the answer cannot be found in the context, say you don't know.\n\n"
-#         "{context}"
-#     )
-#     prompt = ChatPromptTemplate.from_messages(
-#         [
-#             ("system", system_prompt),
-#             ("human", "{input}"),
-#         ]
-#     )
-#     question_answer_chain = create_stuff_documents_chain(llm, prompt)
-#     return create_retrieval_chain(retriever, question_answer_chain)
-
-
 import os
 
 from dotenv import load_dotenv

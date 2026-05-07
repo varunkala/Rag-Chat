@@ -64,6 +64,7 @@ export default function App() {
   const [uploadStatus, setUploadStatus] = useState(null);
   const bottomRef = useRef(null);
   const fileInputRef = useRef(null);
+  const [uploadedFile, setUploadedFile] = useState(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -94,16 +95,32 @@ export default function App() {
       if (done) break;
 
       const chunk = decoder.decode(value);
-      const cleaned = chunk.replace(/data:\s*/g, "").replace(/\n/g, " ");
 
-      aiText += cleaned;
+      const lines = chunk.split("\n");
 
-      // 3. Replace typing indicator with real text
-      setMessages((prev) => {
-        const updated = [...prev];
-        updated[updated.length - 1] = { role: "ai", text: aiText };
-        return updated;
-      });
+      for (let line of lines) {
+        if (line.startsWith("data:")) {
+          const content = line.replace("data:", "").trimStart();
+
+          if (
+            aiText.length > 0 &&
+            !aiText.endsWith(" ") &&
+            !content.startsWith("'") &&
+            !content.startsWith(",") &&
+            !content.startsWith(".")
+          ) {
+            aiText += " ";
+          }
+
+          aiText += content;
+
+          setMessages((prev) => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: "ai", text: aiText };
+            return updated;
+          });
+        }
+      }
     }
   };
 
@@ -129,6 +146,7 @@ export default function App() {
       });
       if (!res.ok) throw new Error(res.statusText);
       setUploadStatus("ok");
+      setUploadedFile(file.name);
       setTimeout(() => setUploadStatus(null), 3200);
     } catch {
       setUploadStatus("error");
@@ -159,6 +177,14 @@ export default function App() {
               {uploadStatus === "error" && "Upload failed. Try again."}
             </span>
           )}
+          {uploadedFile && (
+            <div className="chat-file-indicator">
+              📄 {uploadedFile} loaded
+            </div>
+          )}
+          <button onClick={() => setUploadedFile(null)}>
+            Clear
+          </button>
         </div>
       </header>
 

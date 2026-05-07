@@ -5,10 +5,17 @@ from dotenv import load_dotenv
 
 def stream_general_response(query):
     system_prompt = """
-You are Varun's AI assistant.
+You are Varun's AI Knowledge Assistant.
 
-Answer general questions conversationally.
-Introduce yourself when asked.
+IMPORTANT:
+- The name "Varun" must ALWAYS be written as a single word (V-a-r-u-n)
+- Never split it into multiple words like "Var un"
+- Always write "Varun's AI assistant" correctly
+
+Behavior:
+- Be helpful, concise, and friendly
+- Use provided context when answering
+- If unsure, say you don't know
 """
 
     llm = ChatOpenAI(
@@ -37,7 +44,17 @@ def stream_rag_response(query, retriever):
         )
     # 1. Retrieve context
     docs = retriever.get_relevant_documents(query)
-    context = "\n\n".join([doc.page_content for doc in docs])
+    context_parts = []
+    sources = []
+
+    for i, doc in enumerate(docs):
+        source = doc.metadata.get("source", "Unknown")
+        content = doc.page_content
+
+        context_parts.append(f"[{i+1}] {content}")
+        sources.append(f"[{i+1}] {source}")
+
+    context = "\n\n".join(context_parts)
 
     # 2. Build prompt
     prompt = f"""
@@ -47,8 +64,13 @@ Context:
 Question:
 {query}
 
-Answer using ONLY the context above.
-If the answer is not in the context, say you don't know.
+Instructions:
+- Answer using the context above
+- Cite sources using [number] format
+- Example: "RAG improves accuracy [1]"
+- If unsure, say you don't know
+
+Answer:
 """
 
     system_prompt = """
@@ -82,3 +104,9 @@ Behavior:
 
     for chunk in response:
         yield chunk.content if chunk.content else ""
+        
+    yield "\n\nSources:\n"
+    for src in sources:
+            yield f"{src}\n"
+
+    
